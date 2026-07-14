@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Outputs
+output/
+outputs/
+logs/
+wandb/
+checkpoints/
+*.log
+
+# Large/generated data
+*.jsonl
+*.parquet
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# Secrets / local env
+.env
+*.env
+.env.*
+
+# OS/editor
+.DS_Store
+*~
+
+# Claude Code local config (per-developer)
+.claude/

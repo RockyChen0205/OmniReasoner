@@ -1,0 +1,33 @@
+# Hard rule defaults
+hard_min_think_stage1_chars: 120
+hard_min_think_stage2_chars: 160
+hard_max_think_repetition_ratio: 0.38
+hard_reject_on_high_repetition: false
+hard_forbid_empty_think: true
+hard_reject_on_missing_fields: true
+
+# DeepSeek judge defaults
+deepseek_model_primary: DeepSeek-V3.2
+deepseek_official_model: deepseek-chat
+deepseek_temperature: 0.0
+deepseek_max_tokens: 1024
+deepseek_timeout_s: 120
+deepseek_max_retries: 3
+deepseek_retry_delay_s: 2.0
+deepseek_concurrency: 6
+
+# Judge overall_score weights (computed server-side, not by model)
+# overall = w_evidence * evidence_grounding + w_reasoning * reasoning_quality
+#         + w_hallu * (1 - hallucination_risk) + w_consistency * stage_consistency
+judge_weight_evidence_grounding: 0.30
+judge_weight_reasoning_quality: 0.30
+judge_weight_hallucination_risk: 0.15
+judge_weight_stage_consistency: 0.25
+
+# Fusion defaults (high recall)
+fuse_reject_threshold: 0.45
+fuse_answer_reject_threshold: 0.30
+fuse_high_threshold: 0.70
+fuse_low_iou_threshold: 0.10
+fuse_downgrade_on_low_iou: true
+fuse_downgrade_on_risky_timestamp: false

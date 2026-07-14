@@ -1,0 +1,19 @@
+teacher_provider:
+  type: gemini
+  model: gemini-2.5-pro
+  api_key_env: GEMINI_API_KEY
+  max_retries: 3
+  timeout_s: 120
+
+judge_provider:
+  type: openai_compatible
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  api_key_env: DEEPSEEK_API_KEY
+  max_retries: 3
+  timeout_s: 120
+
+runtime:
+  concurrency: 8
+  output_dir: /path/to/output
+  overwrite: false

@@ -1,0 +1,192 @@
+# Cold-start SFT 训练配置
+#
+# 适用于 OmniReasoner 两阶段视频理解任务（fast 全局 + slow 局部）。
+# 对应启动脚本：examples/omnireasoner_sft/run_omnireasoner_sft.sh
+#
+# 训练口径：
+#   - 单机 8 卡（per_device_train_batch_size=2, gradient_accumulation_steps=8）
+#   - global_batch_size = 2 * 8 * 8 = 128
+#   - 2 epochs
+#
+# 路径占位符：
+#   - MODEL_PATH：启动脚本通过环境变量 MODEL_PATH 注入
+#   - DATASET_PATH：启动脚本通过环境变量 DATASET_PATH 注入
+#   - OUTPUT_DIR：启动脚本通过环境变量 OUTPUT_DIR 注入
+#   如需在 lmms-engine 内部直接 import 这份 yaml，可手动替换三处占位符。
+
+trainer_type: fsdp2_trainer
+
+dataset_config:
+  # 使用自定义的 coldstart_sft 数据集类型
+  dataset_type: coldstart_sft
+  dataset_format: jsonl
+
+  # 训练数据路径（由启动脚本通过 DATASET_PATH 环境变量覆盖）
+  dataset_path: /path/to/coldstart_sft.jsonl
+
+  # 额外配置
+  extra_kwargs:
+    use_audio_in_video: true     # 从视频中提取音频
+    enable_time_anchors: true    # 启用 TimeAnchor（在每个 2s chunk 插入时间戳）
+    force_two_stage_video_params: true  # 强制按 stage 套用 fast/slow 参数，避免数据缺字段时漂移
+    fast_fps: 1
+    fast_max_frames: 512
+    fast_max_pixels: 50176
+    fast_min_pixels: 50176
+    slow_fps: 2
+    slow_max_frames: 60
+    slow_max_pixels: 100352
+    slow_min_pixels: 100352
+    stage2_short_threshold_sec: 60
+    stage2_audio_max_sec: 60
+
+  # Processor 配置（processor_name 由启动脚本通过 MODEL_PATH 覆盖）
+  processor_config:
+    processor_name: /path/to/Qwen2.5-Omni-7B
+    processor_type: Qwen2_5OmniProcessor
+    audio_max_length: 60          # audio chunk size for processor placeholders (not total stage2 cap)
+    video_max_pixels: 602112      # ~768*28*28, 适合 Stage1 全局视频
+    video_min_pixels: 28800       # ~36*28*28
+    image_max_pixels: 602112
+    image_min_pixels: 28800
+
+  # 数据集设置
+  shuffle: true
+  data_seed: 42
+  eval_dataset_path: null
+
+  # 存储后端
+  object_storage: none
+  bucket_name: null
+
+  # Packing 配置（长视频数据不建议 packing）
+  packing: false
+  packing_strategy: first_fit
+  packing_length: 51200
+  filter_overlong: true          # 过滤掉超长样本
+  filter_overlong_workers: 8     # 并行估算 token 数时使用的 worker 数量
+  max_length: null
+
+  # 视频处理配置
+  video_sampling_strategy: fps
+  video_max_pixels: 602112
+  video_max_frames: 768          # Stage1 全局视频最大帧数
+  video_min_pixels: 28800
+  fps: 1                         # Stage1 采样帧率
+  video_backend: qwen_omni_utils
+
+# 训练参数
+trainer_args:
+  # 输出目录（由启动脚本通过 OUTPUT_DIR 环境变量覆盖）
+  output_dir: /path/to/output/omnireasoner_sft
+  overwrite_output_dir: true
+
+  # 训练策略
+  do_train: true
+  do_eval: false
+  eval_strategy: 'no'
+
+  # Batch size 和梯度累积
+  # global_batch_size = per_device(2) * world_size(8) * grad_acc(8) = 128
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+
+  # 学习率
+  learning_rate: 5.0e-06
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-08
+  max_grad_norm: 5.0
+
+  # 训练 epochs
+  num_train_epochs: 2
+  # 按公开版口径：25839 条样本 * 2 epochs / 128 global_batch_size ≈ 404
+  # 留少量 slack 防止 drop_last 边界波动，按 410 留余量
+  max_steps: 410
+
+  # 学习率调度
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  warmup_steps: 0
+
+  # 日志
+  logging_strategy: steps
+  logging_steps: 10
+  logging_first_step: true
+  logging_nan_inf_filter: true
+
+  # 保存策略
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 3
+  save_safetensors: true
+
+  # 精度
+  bf16: true
+  fp16: false
+
+  # 分布式训练
+  fsdp2: true
+  fsdp_config:
+    transformer_layer_cls_to_wrap:
+      - Qwen2_5OmniDecoderLayer
+    reshard_after_forward: false
+    min_num_params: 0
+
+  # 优化
+  gradient_checkpointing: true
+  use_liger_kernel: true
+  use_rmpad: true
+  optim: adamw_torch_fused
+
+  # DataLoader
+  dataloader_num_workers: 4
+  dataloader_prefetch_factor: 1
+  dataloader_drop_last: true
+  dataloader_pin_memory: true
+
+  # WandB（默认关闭；启动脚本里 WANDB_MODE=disabled 时不会上报）
+  report_to:
+    - wandb
+  run_name: omnireasoner_sft_8gpu_e2
+
+  # 其他
+  seed: 42
+  local_rank: 0
+  ddp_timeout: 7200
+
+  # 冻结视觉模块
+  freeze_modules: ["visual"]
+
+  # 序列并行
+  sp_ulysses_degree: 1
+
+  # 输出精度
+  reduce_dtype: bfloat16
+  output_dtype: bfloat16
+
+# 模型配置（load_from_pretrained_path 由启动脚本通过 MODEL_PATH 覆盖）
+model_config:
+  extra_kwargs: {}
+  load_from_pretrained_path: /path/to/Qwen2.5-Omni-7B
+  load_from_config: null
+  attn_implementation: flash_attention_2
+  model_type: qwen2_5_omni
+  torch_dtype: bfloat16
+  overwrite_config: null
+
+  # Monkey Patch 配置
+  # - liger: Liger kernel 优化（RMSNorm, SwiGLU, CrossEntropy fused）
+  # - timeanchor: TimeAnchor 功能（在每个 2s chunk 插入时间戳）
+  monkey_patch_kwargs:
+    patch_type: ["liger", "timeanchor"]
+    # Liger kernel 参数
+    rms_norm: true
+    swiglu: true
+    fused_linear_cross_entropy: true
+    use_rmpad: true
+    # TimeAnchor 参数
+    enable_time_anchors: true
+
+extra_kwargs: null

@@ -1,0 +1,22 @@
+dataset:
+  dataset_type: coldstart_sft
+  dataset_path: ${oc.env:DATASET_PATH}
+
+model:
+  model_type: qwen2_5_omni
+  load_from_pretrained_path: ${oc.env:MODEL_PATH}
+  processor:
+    processor_name: ${oc.env:MODEL_PATH}
+
+trainer:
+  output_dir: ${oc.env:OUTPUT_DIR}
+  num_train_epochs: 1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-5
+  save_steps: 100
+  logging_steps: 1
+
+runtime:
+  use_audio_in_video: true
+  gradient_checkpointing: true

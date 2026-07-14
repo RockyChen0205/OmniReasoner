@@ -1,0 +1,55 @@
+# Long Video Reasoning Dataset Generation Configuration
+
+# Input/Output paths
+input_file: "avqa_annotations.json"
+output_file: "output/long_video_reasoning_dataset.json"
+
+# Dataset generation parameters
+dataset:
+  total_samples: 1000                    # Number of long video samples to generate
+  min_segments_per_video: 3              # Minimum number of segments per long video
+  max_segments_per_video: 6              # Maximum number of segments per long video
+  segment_duration: 5.0                 # Duration of each segment in seconds
+  random_seed: 42                       # Random seed for reproducibility
+
+# Question and prompt configuration
+questions:
+  # Types of questions to include (empty means include all)
+  included_types: []                    # e.g., ["Why", "What", "Where"]
+  
+  # Modalities to include (empty means include all)
+  included_modalities: []               # e.g., ["Both", "View", "Sound"]
+  
+  # Localization prompts for guiding the model
+  localization_prompts:
+    - "The video contains multiple unrelated segments. Please identify which segment contains the answer to the question."
+    - "This is a compilation video with different scenes. Focus on the relevant segment for the question."
+    - "Multiple video clips are combined. Locate the correct segment before answering."
+    - "The video consists of several distinct parts. Find the part that answers the question."
+    - "This video contains various clips. Pay attention to the segment that relates to the question."
+    - "Different scenes are presented sequentially. Identify the relevant scene for answering."
+
+# Data filtering and diversity
+filtering:
+  # Minimum number of QA pairs per video to be considered
+  min_qa_per_video: 1
+  
+  # Whether to ensure diversity in video selection
+  ensure_diversity: true
+  
+  # Maximum samples from the same original video
+  max_samples_per_source_video: 10
+
+# Output format options
+output:
+  # Whether to include intermediate reasoning steps in prompts
+  include_reasoning_steps: true
+  
+  # Whether to include segment metadata
+  include_segment_metadata: true
+  
+  # Whether to shuffle the choice options
+  shuffle_choices: false
+  
+  # Pretty print JSON output
+  pretty_print: true

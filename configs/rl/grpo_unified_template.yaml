@@ -1,0 +1,10 @@
+model_name_or_path: ${MODEL_PATH}
+unified_dataset_path: ${UNIFIED_DATASET_PATH}
+output_dir: ${OUTPUT_DIR}
+reward_funcs:
+  - accuracy
+  - format
+  - tool
+  - time
+use_audio_in_video: true
+thinker_max_new_tokens: 1024

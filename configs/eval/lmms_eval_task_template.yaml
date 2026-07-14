@@ -1,0 +1,17 @@
+dataset_path: /path/to/dataset
+dataset_kwargs:
+  cache_dir: /path/to/cache
+task: omnireasoner_example_task
+test_split: test
+output_type: generate_until
+doc_to_visual: !function utils.doc_to_visual
+doc_to_text: !function utils.doc_to_text
+doc_to_target: !function utils.doc_to_answer
+process_results: !function utils.process_results
+metric_list:
+  - metric: accuracy
+    aggregation: mean
+    higher_is_better: true
+lmms_eval_specific_kwargs:
+  default:
+    media_root: /path/to/videos
