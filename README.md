@@ -1,4 +1,6 @@
-# OmniReasoner: Thinking with Long Audio-Video via Adaptive Zoom-in
+<p align="center">
+  <img src="assets/banner.png" width="100%" alt="OmniReasoner — Thinking with Long Audio-Video via Adaptive Zoom-in">
+</p>
 
 <p align="center">
   <a href="https://huggingface.co/Rocky131/OmniReasoner-7B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-OmniReasoner--7B-FF6F00?style=for-the-badge&labelColor=1F2328" alt="Model"></a>
