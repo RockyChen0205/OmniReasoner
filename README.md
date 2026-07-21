@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="OmniReasoner — Thinking with Long Audio-Video via Adaptive Zoom-in">
+  <img src="assets/banner.png" width="100%" alt="OmniReasoner — Thinking with Long Audio-Video via Native Tool Use">
 </p>
 
 <p align="center">
@@ -217,7 +217,7 @@ please cite:
 
 ```bibtex
 @misc{omnireasoner2026,
-  title  = {OmniReasoner: Thinking with Long Audio-Video via Adaptive Zoom-in},
+  title  = {OmniReasoner: Thinking with Long Audio-Video via Native Tool Use},
   author = {OmniReasoner Authors},
   year   = {2026},
   note   = {Under review}
