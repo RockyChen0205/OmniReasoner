@@ -11,10 +11,12 @@
 
 Long audio-video reasoning is difficult for omnimodal LLMs because the decisive
 evidence is often sparse, cross-modal, and too expensive to preserve with uniformly
-high-fidelity inputs. **OmniReasoner** is an end-to-end framework for *Thinking with
-Long Audio-Video* via adaptive evidence acquisition. It first builds a low-cost global
-preview of the full stream and then, when needed, requests a temporal interval for
-higher-fidelity visual and audio inspection before answering.
+high-fidelity inputs. **OmniReasoner** is a tool-use post-training framework for
+*Thinking with Long Audio-Video*: omni-modal LLMs learn, via supervised fine-tuning
+and reinforcement learning, to decide whether and where to call a native zoom-in
+tool before answering. It first builds a low-cost global preview of the full stream
+and then, when needed, calls the zoom-in tool with a TimeAnchor-grounded temporal
+interval for higher-fidelity visual and audio inspection.
 
 <p align="center">
   <img src="assets/teaser.png" width="95%" alt="OmniReasoner inference example">
@@ -28,22 +30,26 @@ higher-fidelity visual and audio inspection before answering.
 
 ## Highlights
 
-Two components make adaptive zoom-in work at scale:
+Three pieces make native long audio-video tool use practical:
 
-- **TimeAnchor** — grounds audio-video evidence on a shared absolute-time timeline
-  (seconds, not frame indices) so that temporal decisions remain stable whether the
-  model is viewing a sparse global preview or a dense zoomed clip.
+- **Zoom-in tool use** — trains the model to choose between direct answering and
+  calling a tool that retrieves a higher-fidelity local audio-video clip.
+- **TimeAnchor** — grounds tool arguments on a shared absolute-time timeline
+  (seconds, not frame indices) so the requested interval stays valid across the
+  sparse global preview and the dense returned clip.
 - **Temporal Augmented Data Engine** — creates temporally grounded long audio-video
-  tasks by video editing and composition, providing scalable supervision for *when*
-  zooming is useful and *how* to answer from retrieved evidence.
+  tasks by video editing and composition, providing scalable supervision for
+  when to call the tool, where to point it, and how to answer from retrieved
+  evidence.
 
 ## Overview
 
-Given a long audio-video input and a question, OmniReasoner performs a low-cost global
-scan, then either answers directly or requests a TimeAnchor-grounded interval for
-focused observation. The retrieved local audio-video evidence supports the final
-answer, while TimeAnchor keeps zoom-in actions aligned with the original timeline
-across sampling granularities.
+Given a long audio-video input and a question, OmniReasoner performs a low-cost
+global scan, then either answers directly or emits a TimeAnchor-grounded zoom-in
+tool call. The media environment returns the requested local audio-video interval
+at higher fidelity, and the model produces the final answer from the global context
+and retrieved evidence. The post-training objective therefore teaches not only how
+to answer, but also when to call the tool and where it should be pointed.
 
 <p align="center">
   <img src="assets/overview.png" width="98%" alt="Overview of OmniReasoner">
@@ -60,14 +66,14 @@ Stage 2  — high-fidelity zoom into the requested interval
   model output: <think>...</think><answer>...</answer>
 ```
 
-The model learns to decide *whether* and *where* to zoom in. When Stage 1 is
-confident enough to answer directly, the interval step is skipped.
+The model learns to decide *whether* and *where* to call the zoom-in tool. When
+Stage 1 has enough evidence to answer directly, the tool call is skipped.
 
 ## Temporal Augmented Data Engine
 
 Temporal editing creates long audio-video tasks with constructed evidence intervals.
-An MLLM converts these tasks into global-to-local tool-use trajectories, and filtering
-yields the SFT and difficulty-aware RL mixtures used to train OmniReasoner.
+MediaSandbox converts these tasks into global-to-local tool-use trajectories, and
+filtering yields the SFT and difficulty-aware RL mixtures used to train OmniReasoner.
 
 <p align="center">
   <img src="assets/data_engine.png" width="98%" alt="Temporal Augmented Data Engine and post-training data">
@@ -213,14 +219,16 @@ This project is released under the [Apache License 2.0](LICENSE). The vendored
 
 ## Citation
 
-The accompanying paper is currently under review. If you find this work useful,
-please cite:
+If you find this work useful, please cite:
 
 ```bibtex
-@misc{omnireasoner2026,
-  title  = {OmniReasoner: Thinking with Long Audio-Video via Native Tool Use},
-  author = {OmniReasoner Authors},
-  year   = {2026},
-  note   = {Under review}
+@misc{chen2026omnireasonerthinkinglongaudiovideo,
+      title={OmniReasoner: Thinking with Long Audio-Video via Native Tool Use}, 
+      author={Yu Chen and Caorui Li and Ziyu Xiong and Yidong Wang and Mingqi Gao and Shuman Liu and Biao Liu and Chunfeng Yang and Anxiang Zeng and Haibo Zhang and Chaofan Chen},
+      year={2026},
+      eprint={2607.19339},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2607.19339}, 
 }
 ```
