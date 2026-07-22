@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2607.19339"><img src="https://img.shields.io/badge/arXiv-2607.19339-B31B1B?style=for-the-badge&labelColor=1F2328" alt="arXiv"></a>
   <a href="https://huggingface.co/Rocky131/OmniReasoner-7B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-OmniReasoner--7B-FF6F00?style=for-the-badge&labelColor=1F2328" alt="Model"></a>
   <a href="https://huggingface.co/datasets/Rocky131/OmniReasoner-SFT"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-OmniReasoner--SFT-1868DB?style=for-the-badge&labelColor=1F2328" alt="Dataset"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4C9A2A?style=for-the-badge&labelColor=1F2328" alt="License"></a>
